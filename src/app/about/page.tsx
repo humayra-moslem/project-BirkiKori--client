@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, CreditCard, Recycle, ShieldCheck } from "lucide-react";
 import Footer from "@/components/homepage/Footer";
 
+
 export default function AboutPage() {
   return (
     <div>

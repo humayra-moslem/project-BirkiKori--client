@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Clock3, Package, ReceiptText, Truck, Wallet, XCircle } from "lucide-react";
 import { apiGet, ApiError } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -14,8 +15,24 @@ interface SellerStats {
   totalOrders: number; revenue: number; pendingShipments: number; monthlySales: { _id: string; count: number; total: number }[]; recentOrders: Order[];
 }
 
-export default function SellerOverview() {
+function SellerOverviewInner() {
   const { data: session } = useSession();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams?.get("tab");
+
+  // /dashboard/seller?tab=listings|products|sales|... lands on the same tab's page.
+  useEffect(() => {
+    const targets: Record<string, string> = {
+      listings: "/dashboard/seller/listings",
+      products: "/dashboard/seller/listings",
+      create: "/dashboard/seller/listings/create",
+      sales: "/dashboard/seller/sales",
+      purchases: "/dashboard/seller/purchases",
+      profile: "/dashboard/seller/profile",
+    };
+    if (tabParam && targets[tabParam]) router.replace(targets[tabParam]);
+  }, [tabParam, router]);
   const [me, setMe] = useState<AppUser | null>(null);
   const [stats, setStats] = useState<SellerStats | null>(null);
   const [error, setError] = useState("");
@@ -37,7 +54,6 @@ export default function SellerOverview() {
     const rejected = me.sellerStatus === "rejected";
     return (
       <div className="space-y-5">
-        <h2 className="text-2xl font-extrabold">Seller Dashboard</h2>
         <div className={`${cardCls} space-y-3`}>
           {rejected ? (
             <>
@@ -66,10 +82,9 @@ export default function SellerOverview() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-extrabold">Welcome back{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}</h2>
-        <p className="text-sm text-stone-500">{me.businessName || "Your shop"} — sales and listings at a glance.</p>
-      </div>
+      <p className="text-sm text-stone-500">
+        Welcome back{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""} — {me.businessName || "your shop"}, sales and listings at a glance.
+      </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={Package} label="Total listings" value={stats.totalListings} tone="green" />
         <StatCard icon={Package} label={`Active (${stats.pendingListings} pending)`} value={stats.activeListings} tone="stone" />
@@ -107,5 +122,13 @@ export default function SellerOverview() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function SellerOverview() {
+  return (
+    <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />}>
+      <SellerOverviewInner />
+    </Suspense>
   );
 }

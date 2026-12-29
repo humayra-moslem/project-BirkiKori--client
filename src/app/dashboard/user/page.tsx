@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Heart, MessageSquareQuote, ShoppingBag, Wallet } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -11,8 +12,23 @@ import type { Order, Review } from "@/types/market";
 
 interface BuyerStats { totalOrders: number; totalSpent: number; wishlistCount: number; recentOrders: Order[]; recentReviews: Review[] }
 
-export default function UserOverview() {
+function UserOverviewInner() {
   const { data: session } = useSession();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams?.get("tab");
+
+  // /dashboard/user?tab=orders|wishlist|... lands on the same tab's page.
+  useEffect(() => {
+    const targets: Record<string, string> = {
+      orders: "/dashboard/user/orders",
+      wishlist: "/dashboard/user/wishlist",
+      reviews: "/dashboard/user/reviews",
+      "become-seller": "/dashboard/user/become-seller",
+      profile: "/dashboard/user/profile",
+    };
+    if (tabParam && targets[tabParam]) router.replace(targets[tabParam]);
+  }, [tabParam, router]);
   const [stats, setStats] = useState<BuyerStats | null>(null);
   const [error, setError] = useState("");
 
@@ -25,10 +41,9 @@ export default function UserOverview() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-extrabold">Welcome{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}</h2>
-        <p className="text-sm text-stone-500">Your BikriKori activity at a glance.</p>
-      </div>
+      <p className="text-sm text-stone-500">
+        Welcome{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""} — your BikriKori activity at a glance.
+      </p>
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="green" />
         <StatCard icon={Wallet} label="Total spent (paid)" value={formatBDT(stats.totalSpent)} tone="amber" />
@@ -73,5 +88,13 @@ export default function UserOverview() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function UserOverview() {
+  return (
+    <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />}>
+      <UserOverviewInner />
+    </Suspense>
   );
 }

@@ -32,7 +32,8 @@ const fail = (e: unknown) => Swal.fire({ icon: "error", title: "Action failed", 
 
 function AdminInner() {
   const params = useSearchParams();
-  const tabParam = params.get("tab") as Tab | null;
+  const rawTab = params.get("tab");
+  const tabParam = (rawTab === "products" ? "listings" : rawTab === "transactions" ? "payments" : rawTab) as Tab | null;
   const tab: Tab = tabParam && TABS.includes(tabParam) ? tabParam : "overview";
   const { data: session } = useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
@@ -137,10 +138,7 @@ function AdminInner() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="flex items-center gap-2 text-2xl font-extrabold"><ShieldCheck className="text-emerald-700 dark:text-emerald-300" /> Admin Dashboard</h2>
-        <p className="text-sm text-stone-500">Users, seller applications, listings, categories, orders, transactions and reviews. All statistics come from MongoDB aggregation.</p>
-      </div>
+      <p className="text-sm text-stone-500">Users, seller applications, listings, categories, orders, transactions and reviews. All statistics come from MongoDB aggregation.</p>
       {error && <ErrorBanner message={error} />}
 
       {tab === "overview" && (

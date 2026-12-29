@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Bell, CircleDollarSign, Heart, Home, LayoutDashboard, LogOut, Menu, MessageSquareQuote,
@@ -16,40 +16,83 @@ import type { NotificationItem } from "@/types/market";
 
 export { normalizeRole };
 
-type NavItem = { label: string; href: string; icon: LucideIcon };
+type NavItem = { label: string; href: string; icon: LucideIcon; tab?: string };
 
 const USER_NAV: NavItem[] = [
-  { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
-  { label: "My Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
-  { label: "Wishlist", href: "/dashboard/user/wishlist", icon: Heart },
-  { label: "My Reviews", href: "/dashboard/user/reviews", icon: MessageSquareQuote },
-  { label: "Become a Seller", href: "/dashboard/user/become-seller", icon: Store },
-  { label: "Profile Settings", href: "/dashboard/user/profile", icon: UserRound },
+  { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard, tab: "overview" },
+  { label: "My Orders", href: "/dashboard/user/orders?tab=orders", icon: ShoppingBag, tab: "orders" },
+  { label: "Wishlist", href: "/dashboard/user/wishlist?tab=wishlist", icon: Heart, tab: "wishlist" },
+  { label: "My Reviews", href: "/dashboard/user/reviews?tab=reviews", icon: MessageSquareQuote, tab: "reviews" },
+  { label: "Become a Seller", href: "/dashboard/user/become-seller?tab=become-seller", icon: Store, tab: "become-seller" },
+  { label: "Profile Settings", href: "/dashboard/user/profile?tab=profile", icon: UserRound, tab: "profile" },
 ];
 
 const SELLER_NAV: NavItem[] = [
-  { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
-  { label: "My Listings", href: "/dashboard/seller/listings", icon: Package },
-  { label: "Create Listing", href: "/dashboard/seller/listings/create", icon: PlusCircle },
-  { label: "My Sales", href: "/dashboard/seller/sales", icon: ReceiptText },
-  { label: "My Purchases", href: "/dashboard/seller/purchases", icon: ShoppingBag },
-  { label: "Profile Settings", href: "/dashboard/seller/profile", icon: Settings },
+  { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard, tab: "overview" },
+  { label: "My Listings", href: "/dashboard/seller/listings?tab=listings", icon: Package, tab: "listings" },
+  { label: "Create Listing", href: "/dashboard/seller/listings/create?tab=create", icon: PlusCircle, tab: "create" },
+  { label: "My Sales", href: "/dashboard/seller/sales?tab=sales", icon: ReceiptText, tab: "sales" },
+  { label: "My Purchases", href: "/dashboard/seller/purchases?tab=purchases", icon: ShoppingBag, tab: "purchases" },
+  { label: "Profile Settings", href: "/dashboard/seller/profile?tab=profile", icon: Settings, tab: "profile" },
 ];
 
 const ADMIN_NAV: NavItem[] = [
-  { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-  { label: "Users", href: "/dashboard/admin?tab=users", icon: Users },
-  { label: "Seller Applications", href: "/dashboard/admin?tab=sellers", icon: Store },
-  { label: "Listings", href: "/dashboard/admin?tab=listings", icon: Package },
-  { label: "Categories", href: "/dashboard/admin?tab=categories", icon: Tag },
-  { label: "Orders", href: "/dashboard/admin?tab=orders", icon: ShoppingBag },
-  { label: "Transactions", href: "/dashboard/admin?tab=payments", icon: CircleDollarSign },
-  { label: "Reviews", href: "/dashboard/admin?tab=reviews", icon: MessageSquareQuote },
+  { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard, tab: "overview" },
+  { label: "Users", href: "/dashboard/admin?tab=users", icon: Users, tab: "users" },
+  { label: "Seller Applications", href: "/dashboard/admin?tab=sellers", icon: Store, tab: "sellers" },
+  { label: "Listings", href: "/dashboard/admin?tab=listings", icon: Package, tab: "listings" },
+  { label: "Categories", href: "/dashboard/admin?tab=categories", icon: Tag, tab: "categories" },
+  { label: "Orders", href: "/dashboard/admin?tab=orders", icon: ShoppingBag, tab: "orders" },
+  { label: "Transactions", href: "/dashboard/admin?tab=payments", icon: CircleDollarSign, tab: "payments" },
+  { label: "Reviews", href: "/dashboard/admin?tab=reviews", icon: MessageSquareQuote, tab: "reviews" },
 ];
+
+/** Friendly `?tab=` aliases accepted on dashboard landing URLs (e.g. /dashboard/seller?tab=products). */
+const TAB_ALIASES: Record<string, string> = {
+  products: "listings",
+  product: "listings",
+  transactions: "payments",
+  "seller-applications": "sellers",
+  new: "create",
+  settings: "profile",
+};
+
+/**
+ * Single source of truth for the active dashboard tab, derived from the URL:
+ * - Admin: same pathname for every tab, disambiguated by `?tab=`.
+ * - Seller/User: longest matching pathname wins (so /listings/create beats
+ *   /listings, and detail pages like /orders/:id stay under their section),
+ *   with `?tab=` on the landing page honoured via aliases.
+ * Driven by usePathname/useSearchParams, so clicks, refreshes, direct links
+ * and browser back/forward all re-derive the same active tab.
+ */
+function getActiveNavItem(nav: NavItem[], pathname: string | null, tabParam: string | null): NavItem | undefined {
+  const path = pathname || "";
+  const wantedTab = (tabParam && TAB_ALIASES[tabParam]) || tabParam || "overview";
+  const pathOf = (item: NavItem) => item.href.split("?")[0];
+  const matches = nav.filter((item) => path === pathOf(item) || path.startsWith(`${pathOf(item)}/`));
+  if (matches.length) {
+    const longest = Math.max(...matches.map((item) => pathOf(item).length));
+    const candidates = matches.filter((item) => pathOf(item).length === longest);
+    if (candidates.length > 1) {
+      return candidates.find((item) => (item.tab || "overview") === wantedTab) || candidates[0];
+    }
+    // Landing page for the dashboard (?tab=products etc.): the tab param names
+    // the intended section even before its page takes over.
+    const [only] = candidates;
+    if (tabParam && path === pathOf(only)) {
+      return nav.find((item) => item.tab === wantedTab) || only;
+    }
+    return only;
+  }
+  return nav.find((item) => item.tab === wantedTab) || nav[0];
+}
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams?.get("tab") ?? null;
   const { data: session, isPending } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -63,14 +106,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     if (!isPending && !user) router.replace(`/sign-in?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`);
   }, [isPending, user, router, pathname]);
 
-  useEffect(() => setMobileOpen(false), [pathname]);
+  useEffect(() => setMobileOpen(false), [pathname, tabParam]);
 
   useEffect(() => {
     if (!user) return;
     apiGet<NotificationItem[]>("/api/notifications/mine")
       .then((n) => { setNotes(n); setUnread(n.filter((x) => !x.isRead).length); })
       .catch(() => {});
-  }, [user, pathname]);
+  }, [user, pathname, tabParam]);
 
   const handleLogout = async () => { await signOut(); router.replace("/"); router.refresh(); };
 
@@ -88,16 +131,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const nav = role === "admin" ? ADMIN_NAV : role === "seller" ? SELLER_NAV : USER_NAV;
   const title = role === "admin" ? "Admin Dashboard" : role === "seller" ? "Seller Dashboard" : "My Dashboard";
 
-  const isActive = (href: string) => {
-    const [path, query] = href.split("?");
-    if (query) {
-      const want = new URLSearchParams(query).get("tab");
-      const current = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("tab") : null;
-      return pathname === path && (current || "overview") === want;
-    }
-    if (href === "/dashboard/admin" || href === "/dashboard/user" || href === "/dashboard/seller") return pathname === href;
-    return pathname === path || pathname.startsWith(`${path}/`);
-  };
+  const activeItem = getActiveNavItem(nav, pathname, tabParam);
+  const ActiveIcon = activeItem?.icon;
+  // The become-seller page renders its own large heading; avoid a duplicate.
+  const showTabHeading = pathname !== "/dashboard/user/become-seller";
 
   const sidebar = (
     <div className="flex h-full flex-col">
@@ -123,9 +160,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-4">
         {nav.map((item) => {
           const Icon = item.icon;
-          const active = isActive(item.href);
+          const active = item === activeItem;
           return (
-            <Link key={item.label + item.href} href={item.href}
+            <Link key={item.label + item.href} href={item.href} aria-current={active ? "page" : undefined} data-active={active || undefined}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${active ? "bg-emerald-800 text-white shadow-sm" : "text-stone-600 hover:bg-emerald-50 hover:text-emerald-800 dark:text-stone-300 dark:hover:bg-stone-800"}`}>
               <Icon size={18} /> {item.label}
             </Link>
@@ -180,7 +217,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl p-4 sm:p-6">
+          {showTabHeading && activeItem && (
+            <div className="mb-6">
+              <h2 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                {ActiveIcon && <ActiveIcon size={26} className="shrink-0 text-emerald-700 dark:text-emerald-400" />}
+                {activeItem.label}
+              </h2>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

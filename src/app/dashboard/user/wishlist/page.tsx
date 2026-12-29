@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Swal from "sweetalert2";
-import { Heart, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { apiDelete, apiGet, ApiError } from "@/lib/api";
 import { ListingCard } from "@/components/marketplace/ListingCard";
 import { EmptyState, ErrorBanner } from "@/components/dashboard/ui";
@@ -30,7 +30,7 @@ export default function WishlistPage() {
 
   return (
     <div className="space-y-5">
-      <div><h2 className="flex items-center gap-2 text-2xl font-extrabold"><Heart className="text-red-500" fill="currentColor" size={24} /> Wishlist</h2><p className="text-sm text-stone-500">Items you&apos;re keeping an eye on.</p></div>
+      <p className="text-sm text-stone-500">Items you&apos;re keeping an eye on.</p>
       {error && <ErrorBanner message={error} />}
       {loading ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-64 animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />)}</div>
         : items.length === 0 ? <EmptyState title="Your wishlist is empty" text="Tap the heart on any listing to save it here." />

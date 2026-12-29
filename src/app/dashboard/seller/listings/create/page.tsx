@@ -19,7 +19,7 @@ export default function CreateListingPage() {
 
   return (
     <div className="space-y-5">
-      <div><h2 className="text-2xl font-extrabold">Create Listing</h2><p className="text-sm text-stone-500">Listings start as <strong>pending</strong> and become public after admin approval.</p></div>
+      <p className="text-sm text-stone-500">Listings start as <strong>pending</strong> and become public after admin approval.</p>
       <ListingForm submitLabel="Submit for approval" onSubmit={submit} />
     </div>
   );

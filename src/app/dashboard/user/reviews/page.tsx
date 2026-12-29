@@ -22,7 +22,7 @@ export default function MyReviewsPage() {
 
   return (
     <div className="space-y-5">
-      <div><h2 className="text-2xl font-extrabold">My Reviews</h2><p className="text-sm text-stone-500">One review per delivered order.</p></div>
+      <p className="text-sm text-stone-500">One review per delivered order.</p>
       {error && <ErrorBanner message={error} />}
       {reviews.length === 0 && !error ? <EmptyState title="No reviews yet" text="After an order is delivered you can review the seller here." /> : (
         <div className="space-y-3">

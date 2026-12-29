@@ -43,7 +43,7 @@ export default function MyListingsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 className="text-2xl font-extrabold">My Listings</h2><p className="text-sm text-stone-500">New listings go public after admin approval.</p></div>
+        <p className="text-sm text-stone-500">New listings go public after admin approval.</p>
         <Link href="/dashboard/seller/listings/create" className={btnPrimary}><PlusCircle size={17} /> Create listing</Link>
       </div>
       {error && <ErrorBanner message={error} />}
