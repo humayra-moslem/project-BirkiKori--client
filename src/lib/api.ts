@@ -1,5 +1,5 @@
 // (Token is fetched from the BetterAuth jwt endpoint using the session cookie.)
-const base = (process.env.NEXT_PUBLIC_SERVER_BASE_URL || "http://localhost:5000").replace(/\/$/, "");
+const base = (process.env.NEXT_PUBLIC_SERVER_BASE_URL || "http://localhost:5000").trim().replace(/\/$/, "");
 
 export class ApiError extends Error {
   status: number;
