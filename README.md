@@ -1,5 +1,3 @@
-
-
 # BikriKori – Community Buy & Sell Marketplace
 
 **BikriKori** is a full-stack community marketplace where users can buy and sell pre-owned products. It provides a secure and user-friendly platform with verified sellers, moderated product listings, online payments, and role-based dashboards.
@@ -84,11 +82,11 @@ The purpose of BikriKori is to make buying and selling second-hand products easi
 
 Use the following credentials to explore the different user roles.
 
-| Role       | Email                                                              | Password      |
-| ---------- | ------------------------------------------------------------------ | ------------- |
-| Admin      | [cazewuqobi@mailinator.com](mailto\:cazewuqobi@mailinator.com)     | A123456k      |
-| Buyer/User | [rajowyh@mailinator.com](mailto\:rajowyh@mailinator.com)           | &#x20;W14526j |
-| Seller     | [gidogene@mailinator.com](mailto\:gidogene@mailinator.com)  &#x20; | S12345r       |
+| Role       | Email                                                             | Password      |
+| ---------- | ----------------------------------------------------------------- | ------------- |
+| Admin      | [cazewuqobi@mailinator.com](mailto:cazewuqobi@mailinator.com)     | A123456k      |
+| Buyer/User | [rajowyh@mailinator.com](mailto:rajowyh@mailinator.com)           | &#x20;W14526j |
+| Seller     | [gidogene@mailinator.com](mailto:gidogene@mailinator.com)  &#x20; | S12345r       |
 
 > Replace these placeholders with your actual deployed test account credentials. Do not publish personal or production administrator credentials.
 
@@ -97,12 +95,14 @@ Use the following credentials to explore the different user roles.
 ### Frontend
 
 **Core Technologies**
+
 - Next.js 16.4.6 (App Router)
 - React 19.3.0
 - TypeScript
 - Tailwind CSS 4
 
 **UI Components & Styling**
+
 - `@base-ui/react` – UI primitives
 - `@shadcn/react` – UI components
 - `shadcn` – Component management
@@ -111,6 +111,7 @@ Use the following credentials to explore the different user roles.
 - `cn` – Class name utility
 
 **Icons & Interactive Components**
+
 - `lucide-react` – Icons
 - `cmdk` – Command menu
 - `embla-carousel-react` – Carousel
@@ -119,12 +120,14 @@ Use the following credentials to explore the different user roles.
 - `react-resizable-panels` – Resizable layouts
 
 **Utilities & Data Visualization**
+
 - `date-fns` – Date formatting and manipulation
 - `recharts` – Charts and analytics
 - `sweetalert2` – Alert and confirmation dialogs
 - `shiki` – Syntax highlighting
 
 **Authentication & Database**
+
 - `better-auth` – Authentication
 - `@better-auth/mongo-adapter` – MongoDB authentication adapter
 - `mongodb` – MongoDB Node.js driver
@@ -133,32 +136,39 @@ Use the following credentials to explore the different user roles.
 ### Backend
 
 **Core Technologies**
+
 - Node.js
 - Express.js 5
 - MongoDB
 
 **Authentication & Security**
+
 - `better-auth` – Authentication
 - `@better-auth/mongo-adapter` – MongoDB adapter
 - `jose` – JWT verification and cryptographic operations
 - `cors` – Cross-origin resource sharing
 
 **Database**
+
 - `mongodb` – MongoDB Node.js driver
 
 **Payment Integration**
+
 - `stripe` – Stripe payment gateway
 
 **AI Integration**
+
 - `@google/genai` – Google Gemini API
 
 **File Upload & Configuration**
+
 - `multer` – File upload handling
 - `dotenv` – Environment variable management
 
 ### Development Dependencies
 
 **Frontend**
+
 - `eslint` – Code linting
 - `eslint-config-next` – Next.js ESLint configuration
 - `typescript` – TypeScript support
@@ -169,15 +179,16 @@ Use the following credentials to explore the different user roles.
 - `babel-plugin-react-compiler` – React Compiler
 
 **Backend**
+
 - `nodemon` – Automatic server restart during development
 
 ### Tools & Services
+
 - Vercel – Frontend deployment
 - MongoDB Atlas – Database hosting
 - Stripe – Online payment processing
 - Google Gemini API – AI-powered shopping assistant
 - Git & GitHub – Version control
-
 
 ## 🚀 Getting Started
 
